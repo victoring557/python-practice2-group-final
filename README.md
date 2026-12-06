@@ -21,7 +21,7 @@ We compared the individual versions on the same six points. The other columns ar
 
 Why we chose it: the three parts are separate, so each one can be tested alone, and the validation follows the brief (nothing is silently fixed, the input file is never written). *(Group: change or extend this paragraph after comparing the other versions.)*
 
-To run the whole live demo in one go (about 90 seconds when you talk over it), activate the venv from the Setup section and run `./demo.sh`. Use `./demo.sh --fast` to skip the pauses. `make demo` does the same. A saved copy of the output is in `docs/demo_output.txt`.
+To run the whole live demo in one go (about 90 seconds when you talk over it), activate the venv from the Setup section and run `./demo.sh`. Use `./demo.sh --fast` to skip the pauses, or `./demo.sh --short` to run only the four steps we show in the 6-minute talk (check, analyse, filter, export). `make demo` does the same. A saved copy of the output is in `docs/demo_output.txt`.
 
 ## Setup
 
