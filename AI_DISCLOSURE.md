@@ -1,5 +1,21 @@
 # AI disclosure
 
+This repo is the group final version. It starts from my individual Practice 2 repo (commit 47f1d41), so the section below (written for that version) still applies to everything that came from it. The extra changes in this version are described right after.
+
+## What was added for the group version
+
+Grok Bot (the same assistant) made these changes: the `--currency` option in `analysis.py` and `cli.py`, the help examples in `cli.py`, the 3 new tests, `demo.sh`, `Makefile`, `docs/demo_output.txt`, `CHANGES.md` and the new README section. I asked for them to prepare the presentation, and the comparison table and the "why we chose it" paragraph are for our group to fill in and decide.
+
+One more example I checked:
+
+- Input: `python -m budget_manager filter data/sample_valid.csv --currency USD`, and the same with `--currency eur`.
+- Expected: for USD only T015 (expense 12.00) and T016 (income 200.00), with USD-only totals (income 200.00, expenses 12.00, balance 188.00). For `eur` an error and exit code 1, because currencies are 3 capital letters.
+- Actual: both matched. `test_filter_currency` and `test_filter_currency_output` check this.
+
+---
+
+# Individual version (original text)
+
 I used an AI coding assistant (Grok Bot) on this practice. It wrote most of the code, the tests and the docs, starting from my Practice 1 rules and the assignment brief.
 
 ## 1. Tool and files
