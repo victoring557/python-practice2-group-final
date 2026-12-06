@@ -1,8 +1,27 @@
-# Budget Manager with pandas (Practice 2)
+# Budget Manager with pandas (Practice 2) - group final version
 
 This extends my Practice 1 Budget Manager. It reads a transactions CSV with pandas, checks the data, then prints and exports some summaries.
 
 Practice 1 stored everything in JSON (`data/transactions.json`), so I added a `from-json` command that turns that file into a CSV. The columns are the same: `id, date, kind, category, amount, currency`. The sample data in this repo is made up.
+
+## Final version: how we chose it
+
+This is the version of Practical Assignment 2 that our group presents. It starts from Victor's individual submission (repo `python-practice2-budget-manager`, commit 47f1d41) and adds a few small things, listed in `CHANGES.md`. The individual repo itself was not changed.
+
+We compared the individual versions on the same six points. The other columns are still empty until we have the other zips.
+
+| Criterion | Victor | Member B | Member C | Member D |
+|---|---|---|---|---|
+| Structure | `loader.py` (read + validate), `analysis.py` (pandas only), `cli.py` (print + export) | | | |
+| Validation | all six columns checked, every problem listed per row, duplicate ids rejected | | | |
+| Per-currency handling | nothing is added across currencies, percentages per currency | | | |
+| Tests | 16 tests (19 in the final version) | | | |
+| CLI | check, analyse, filter, export, from-json | | | |
+| Docs | README, DESIGN, AI_DISCLOSURE, example reports | | | |
+
+Why we chose it: the three parts are separate, so each one can be tested alone, and the validation follows the brief (nothing is silently fixed, the input file is never written). *(Group: change or extend this paragraph after comparing the other versions.)*
+
+To run the whole live demo in one go (about 90 seconds when you talk over it), activate the venv from the Setup section and run `./demo.sh`. Use `./demo.sh --fast` to skip the pauses. `make demo` does the same. A saved copy of the output is in `docs/demo_output.txt`.
 
 ## Setup
 
@@ -23,13 +42,16 @@ Analyse a file:
 python -m budget_manager analyse data/sample_valid.csv
 ```
 
-Filter by month and/or category (you need at least one of them):
+Filter by month, category and/or currency (you need at least one of them):
 
 ```bash
 python -m budget_manager filter data/sample_valid.csv --month 2026-10 --category food
 python -m budget_manager filter data/sample_valid.csv --month 2026-11
 python -m budget_manager filter data/sample_valid.csv --category salary
+python -m budget_manager filter data/sample_valid.csv --currency USD
 ```
+
+`--currency` is new in the final version. You can combine all three options.
 
 Export the monthly summary and the category ranking (default folder is `reports`):
 
@@ -146,7 +168,7 @@ If you read `category_ranking.csv` back with pandas, use `keep_default_na=False`
 python -m pytest
 ```
 
-16 tests, all passing on my machine. They cover a normal summary, a filter, a few edge cases, invalid data, missing/empty files, and reading an exported report back from disk.
+19 tests, all passing on my machine (16 in the individual version, 3 more for the currency filter and the filter errors). They cover a normal summary, a filter, a few edge cases, invalid data, missing/empty files, and reading an exported report back from disk.
 
 ## Interpretation
 
@@ -165,4 +187,8 @@ Limitation of the data: it's only 25 invented transactions over three months, an
 
 ## Commit identifier
 
-The version I want reviewed is commit **b9ef591**. A commit can't contain its own hash, so the commit after this one only changes the id in this section. You can check with `git diff b9ef591 HEAD`.
+Individual version (submitted): **47f1d41** in `python-practice2-budget-manager`.
+
+Final group version: the commit hash is filled in below once the last commit is made. A commit can't contain its own hash, so the last commit only changes this line.
+
+Reviewed commit: (to be filled in)
