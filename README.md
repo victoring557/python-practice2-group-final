@@ -191,4 +191,4 @@ Individual version (submitted): **47f1d41** in `python-practice2-budget-manager`
 
 Final group version: the commit hash is filled in below once the last commit is made. A commit can't contain its own hash, so the last commit only changes this line.
 
-Reviewed commit: (to be filled in)
+Reviewed commit: **bd25692**
