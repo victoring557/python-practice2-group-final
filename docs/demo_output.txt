@@ -1,0 +1,150 @@
+==============================================================
+STEP 1: Bad data: find the invalid rows
+==============================================================
+$ python -m budget_manager check data/sample_invalid.csv
+File: data/sample_invalid.csv
+Rows read: 18, valid: 3, invalid: 15
+Invalid rows: 15 of 18 (they are left out of the analysis)
+  row 4: duplicate id T003 (rows 4, 5)
+  row 5: duplicate id T003 (rows 4, 5)
+  row 6: date '2026-02-30' is not a real calendar date
+  row 7: date '04/10/2026' must be written YYYY-MM-DD
+  row 8: amount '-5.00' must be greater than 0
+  row 9: amount '0' must be greater than 0
+  row 10: amount 'abc' is not a plain finite number
+  row 11: amount '7.555' has more than 2 decimals
+  row 12: amount 'inf' is not a plain finite number
+  row 13: amount 'nan' is not a plain finite number
+  row 14: amount '' is empty
+  row 15: kind 'refund' must be 'expense' or 'income' (lowercase)
+  row 16: category 'groceries' is not an allowed category
+  row 17: currency 'EURO' must be 3 capital letters like EUR
+  row 18: id 'X16' must look like T001
+exit code: 1   (1 means problems were found)
+
+==============================================================
+STEP 2: Good data: overview, monthly summary, category ranking
+==============================================================
+$ python -m budget_manager analyse data/sample_valid.csv
+File: data/sample_valid.csv
+Rows read: 25, valid: 25, invalid: 0
+
+Overview (one line per currency, currencies are never added together)
+currency  transactions  income expenses balance
+     EUR            22 5850.00  2936.30 2913.70
+     GBP             1  150.00     0.00  150.00
+     USD             2  200.00    12.00  188.00
+
+Monthly summary
+currency   month  income expenses balance
+     EUR 2026-09 2150.00   959.60 1190.40
+     EUR 2026-10 1850.00  1029.25  820.75
+     EUR 2026-11 1850.00   947.45  902.55
+     GBP 2026-11  150.00     0.00  150.00
+     USD 2026-10  200.00    12.00  188.00
+
+Expenses by category (share = category total / total expenses of the same currency)
+currency  rank      category total_expenses currency_total_expenses share_of_expenses_pct
+     EUR     1          rent        2250.00                 2936.30                 76.63
+     EUR     2          food         181.00                 2936.30                  6.16
+     EUR     3     transport         163.80                 2936.30                  5.58
+     EUR     4     utilities         135.00                 2936.30                  4.60
+     EUR     5     education         120.00                 2936.30                  4.09
+     EUR     6 entertainment          51.50                 2936.30                  1.75
+     EUR     7        health          35.00                 2936.30                  1.19
+     GBP     1 (no expenses)           0.00                    0.00                   N/A
+     USD     1          food          12.00                   12.00                100.00
+
+==============================================================
+STEP 3: Filter by month and category
+==============================================================
+$ python -m budget_manager filter data/sample_valid.csv --month 2026-10 --category food
+File: data/sample_valid.csv
+Rows read: 25, valid: 25, invalid: 0
+
+Filter: month 2026-10, category food
+2 transaction(s):
+  id       date    kind category amount currency
+T012 2026-10-03 expense     food  42.15      EUR
+T015 2026-10-14 expense     food  12.00      USD
+
+Overview (one line per currency, currencies are never added together)
+currency  transactions income expenses balance
+     EUR             1   0.00    42.15  -42.15
+     USD             1   0.00    12.00  -12.00
+
+Monthly summary
+currency   month income expenses balance
+     EUR 2026-10   0.00    42.15  -42.15
+     USD 2026-10   0.00    12.00  -12.00
+
+Expenses by category (share = category total / total expenses of the same currency)
+currency  rank category total_expenses currency_total_expenses share_of_expenses_pct
+     EUR     1     food          42.15                   42.15                100.00
+     USD     1     food          12.00                   12.00                100.00
+
+==============================================================
+STEP 4: Filter by currency (new in the final version)
+==============================================================
+$ python -m budget_manager filter data/sample_valid.csv --currency USD
+File: data/sample_valid.csv
+Rows read: 25, valid: 25, invalid: 0
+
+Filter: currency USD
+2 transaction(s):
+  id       date    kind  category amount currency
+T015 2026-10-14 expense      food  12.00      USD
+T016 2026-10-14  income freelance 200.00      USD
+
+Overview (one line per currency, currencies are never added together)
+currency  transactions income expenses balance
+     USD             2 200.00    12.00  188.00
+
+Monthly summary
+currency   month income expenses balance
+     USD 2026-10 200.00    12.00  188.00
+
+Expenses by category (share = category total / total expenses of the same currency)
+currency  rank category total_expenses currency_total_expenses share_of_expenses_pct
+     USD     1     food          12.00                   12.00                100.00
+
+==============================================================
+STEP 5: Export the reports and check the input file is untouched
+==============================================================
+$ python -m budget_manager export data/sample_valid.csv --out-dir <temp folder>
+File: data/sample_valid.csv
+Rows read: 25, valid: 25, invalid: 0
+Wrote /tmp/demo/reports/monthly_summary.csv
+Wrote /tmp/demo/reports/category_ranking.csv
+
+$ head -4 monthly_summary.csv
+currency,month,income,expenses,balance
+EUR,2026-09,2150.00,959.60,1190.40
+EUR,2026-10,1850.00,1029.25,820.75
+EUR,2026-11,1850.00,947.45,902.55
+
+$ head -3 category_ranking.csv
+currency,rank,category,total_expenses,currency_total_expenses,share_of_expenses_pct
+EUR,1,rent,2250.00,2936.30,76.63
+EUR,2,food,181.00,2936.30,6.16
+
+Input file unchanged: yes
+
+==============================================================
+STEP 6: Convert the Practice 1 JSON file and check it
+==============================================================
+$ python -m budget_manager from-json data/practice1_transactions.json <temp>/converted.csv
+Converted 4 transaction(s) from data/practice1_transactions.json to /tmp/demo/converted.csv
+Run 'check' on the new file to validate it.
+File: /tmp/demo/converted.csv
+Rows read: 4, valid: 4, invalid: 0
+All rows are valid.
+
+==============================================================
+STEP 7: Run the tests
+==============================================================
+$ python -m pytest -q
+...................                                                      [100%]
+19 passed in 0.24s
+
+Demo finished.
