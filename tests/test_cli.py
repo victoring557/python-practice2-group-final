@@ -57,3 +57,18 @@ def test_from_json(tmp_path):
     assert cli.main(["check", str(target)]) == 0
     # don't overwrite a file that already exists
     assert cli.main(["from-json", str(DATA / "practice1_transactions.json"), str(target)]) == 1
+
+
+def test_filter_needs_an_option(capsys):
+    code = cli.main(["filter", str(DATA / "sample_valid.csv")])
+    assert code == 2
+    assert "--currency" in capsys.readouterr().err
+
+
+def test_filter_currency_output(capsys):
+    code = cli.main(["filter", str(DATA / "sample_valid.csv"), "--currency", "USD"])
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "2 transaction(s):" in out
+    assert "T015" in out and "T016" in out
+    assert "EUR" not in out

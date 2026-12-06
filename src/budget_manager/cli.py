@@ -12,10 +12,23 @@ MONTHLY_FILE = "monthly_summary.csv"
 RANKING_FILE = "category_ranking.csv"
 
 
+EXAMPLES = """examples:
+  python -m budget_manager analyse data/sample_valid.csv
+  python -m budget_manager filter data/sample_valid.csv --month 2026-10 --category food
+  python -m budget_manager filter data/sample_valid.csv --currency USD
+  python -m budget_manager export data/sample_valid.csv --out-dir reports
+  python -m budget_manager check data/sample_invalid.csv
+
+exit codes: 0 ok, 1 data or file problem, 2 bad command line
+currencies are never added together; every total is per currency"""
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="budget_manager",
         description="Analyse a transactions CSV file with pandas.",
+        epilog=EXAMPLES,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -25,10 +38,11 @@ def build_parser():
     analyse = commands.add_parser("analyse", help="overview, monthly summary and category ranking")
     analyse.add_argument("csv_path")
 
-    filt = commands.add_parser("filter", help="show transactions of a month and/or category")
+    filt = commands.add_parser("filter", help="show transactions of a month, category and/or currency")
     filt.add_argument("csv_path")
     filt.add_argument("--month", help="year-month, e.g. 2026-10")
     filt.add_argument("--category", help="one of: " + ", ".join(CATEGORIES))
+    filt.add_argument("--currency", help="3 capital letters, e.g. EUR")
 
     export = commands.add_parser("export", help="write the monthly summary and category ranking as CSV")
     export.add_argument("csv_path")
@@ -98,14 +112,15 @@ def run_analyse(args):
 
 
 def run_filter(args):
-    if args.month is None and args.category is None:
-        print("error: give --month and/or --category", file=sys.stderr)
+    if args.month is None and args.category is None and args.currency is None:
+        print("error: give --month, --category and/or --currency", file=sys.stderr)
         return 2
     valid, invalid, total = load_and_report(args.csv_path)
-    chosen = analysis.filter_transactions(valid, args.month, args.category)
+    chosen = analysis.filter_transactions(valid, args.month, args.category, args.currency)
     label = ", ".join(x for x in (
         f"month {args.month}" if args.month else "",
-        f"category {args.category}" if args.category else "") if x)
+        f"category {args.category}" if args.category else "",
+        f"currency {args.currency}" if args.currency else "") if x)
     print(f"\nFilter: {label}")
     if chosen.empty:
         print("No transactions match this filter.")

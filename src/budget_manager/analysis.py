@@ -83,7 +83,7 @@ def category_ranking(df):
     return per_category[columns].reset_index(drop=True)
 
 
-def filter_transactions(df, month=None, category=None):
+def filter_transactions(df, month=None, category=None, currency=None):
     if month is not None:
         month_ok = re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month)
         if not month_ok:
@@ -95,4 +95,8 @@ def filter_transactions(df, month=None, category=None):
                 f"Unknown category '{category}'. Allowed: {', '.join(CATEGORIES)}."
             )
         df = df[df["category"] == category]
+    if currency is not None:
+        if not re.fullmatch(r"[A-Z]{3}", currency):
+            raise FilterError(f"Currency must be 3 capital letters like EUR, got '{currency}'.")
+        df = df[df["currency"] == currency]
     return df.sort_values(["date", "id"]).reset_index(drop=True)

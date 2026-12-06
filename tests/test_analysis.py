@@ -70,8 +70,20 @@ def test_filter(sample_valid):
     assert result["currency"].tolist() == ["EUR", "USD"]
 
 
+def test_filter_currency(sample_valid):
+    result = analysis.filter_transactions(sample_valid, currency="USD")
+    assert result["id"].tolist() == ["T015", "T016"]
+    assert result["amount"].tolist() == [12.00, 200.00]
+    # month and currency together
+    result = analysis.filter_transactions(sample_valid, month="2026-11", currency="GBP")
+    assert len(result) == 1
+    assert result.iloc[0]["amount"] == 150.00
+
+
 def test_bad_filter(sample_valid):
     with pytest.raises(analysis.FilterError, match="YYYY-MM"):
         analysis.filter_transactions(sample_valid, month="2026-13")
     with pytest.raises(analysis.FilterError, match="Unknown category 'groceries'"):
         analysis.filter_transactions(sample_valid, category="groceries")
+    with pytest.raises(analysis.FilterError, match="3 capital letters"):
+        analysis.filter_transactions(sample_valid, currency="eur")
